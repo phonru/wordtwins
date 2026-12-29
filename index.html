@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>同形笺 · 词卡批量复核</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="parse.js"></script>
+<script defer src="compare.js"></script>
+<script defer src="report.js"></script>
+<script defer src="intake.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap between">
+<div class="line brand"><b aria-hidden="true">同</b><strong>同形笺</strong><span>词卡批量复核</span></div>
+<nav class="line"><button id="help" class="plain">比较规则</button><button id="open">载入词表</button><button id="output" class="primary">导出复核单 ↓</button></nav>
+</div></header>
+<main class="wrap">
+<div class="between heading"><div class="line"><h1>同形词核对</h1><small id="demo">模拟词表</small></div>
+<div class="line"><span id="coverage"></span><button id="info" class="plain">查看选列</button></div></div>
+<div id="numbers"></div>
+<p id="rule">按新表逐行统计，同一行可以有多种关系。“本批前文”只看这行之前的新记录。</p>
+<p id="message" role="status" hidden></p>
+<div class="desk">
+<section class="rail" aria-label="新表记录">
+<div class="filters">
+<div class="line"><select id="filter" aria-label="按关系或标记筛选"><option value="all">全部记录</option>
+<option value="unique">未见同形</option><option value="old">旧表同形</option><option value="prior">本批前文同形</option>
+<option value="exact">三列相同</option><option value="otherReading">读音不同</option><option value="otherExample">同读异例</option>
+<option value="noReading">配对缺读音</option><option value="noExample">同读缺例句</option><option value="warnings">本行提醒</option>
+<option value="marked">已标记</option><option value="unmarked">未标记</option></select>
+<button id="reset" class="plain">重置</button></div>
+<input type="search" id="query" placeholder="查表记、读音或例句" aria-label="查表记、读音或例句" autocomplete="off" maxlength="80">
+</div>
+<div class="between label"><span>新表 · 起始行</span><span id="hits"></span></div>
+<div id="rows"></div>
+<div class="between pager"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+</section>
+<div id="workspace" tabindex="-1">
+<div class="empty" id="blank" hidden></div>
+<div id="record">
+<section class="focus">
+<div class="between"><span id="reference"></span><button class="plain" id="back">返回列表 ↑</button></div>
+<div class="feature">
+<div id="entry" lang="ja"><span id="reading"></span><strong id="word"></strong></div>
+<p id="example" lang="ja"></p>
+</div>
+<div id="alert" hidden></div>
+</section>
+<section id="proof">
+<div class="between"><h2>同形证据</h2><button class="plain" id="allSources">查看全部</button></div>
+<p class="note">点数字查看对应原行。例句不同不代表例句从未出现。</p>
+<div id="relations"></div>
+<div class="between sub"><h3 id="detailTitle" tabindex="-1"></h3><span id="detailCount"></span></div>
+<div id="evidence"></div>
+<div class="between pager" id="ePager"><button id="ePrev">上一页</button><span id="ePage"></span><button id="eNext">下一页</button></div>
+</section>
+<section id="decision">
+<div class="between"><h2>人工标记</h2><span id="tagged"></span></div>
+<div class="line markLine"><select id="outcome" aria-label="选择标记"><option value="">不标记</option></select>
+<input id="note" placeholder="核对依据，可留空" aria-label="核对依据" autocomplete="off" maxlength="160">
+<button class="primary" id="mark">记录</button></div>
+<p id="actionNote" class="note" role="status"></p><button class="plain" id="cancelNote" hidden>取消本行输入</button>
+</section>
+</div></div></div>
+<footer class="between"><span>同形笺 1.0.0　·　只在本页处理，不写回笔记</span><button id="erase" class="plain">清空本页</button></footer>
+</main>
+<dialog id="inputs" aria-labelledby="inputsTitle">
+<div class="between"><h2 id="inputsTitle">载入一批词卡</h2><button data-close>取消</button></div>
+<p>选 UTF-8 笔记纯文本，或粘贴表格。新表必填，旧表可留空。只载入要比较的范围，建议每次处理一种笔记类型。每表最多 8 MiB、20,000 条。</p>
+<div id="sources"></div>
+<p id="mappingInfo" hidden>按两张表各自的列序映射。核实三列和首条样例，所有选中表记按字面比较。不自动限制笔记类型和牌组。</p>
+<label class="confirm" id="replaceBox" hidden><input id="replace" type="checkbox">已保存所需记录，同意替换本页资料及标记。</label>
+<p id="inputNote" class="error" role="alert"></p>
+<div class="line actions"><button id="loadDemo" class="plain">填入模拟词表</button><button id="preview">核对列</button><button id="apply" class="primary" disabled>开始复核</button></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="between"><h2 id="guideTitle">怎样读同形证据</h2><button data-close>关闭</button></div>
+<h3>先定范围</h3>
+<p>比较的是所选三列的文字。Anki 普通导入的匹配受首字段、笔记类型、牌组、GUID 和设置影响。这里不预测添加、更新或跳过，也不判断语义或是否已掌握。HTML 当文字显示，不运行内容。</p>
+<h3>一对只计入一类</h3>
+<p>同形要求非空表记完全相同。同形后，先看任一方是否缺读音，再看读音文字是否不同。读音相同才比较例句，依次检查缺例句、例句相同或不同。一条新记录可以同时命中多条旧记录和多条本批前文。</p>
+<p>完全相同只说明三列一致。假名写法不同不必然代表实际读音不同。不会忽略首尾空白或统一全半角、异体字。只有空白或隐藏字符的单元格按缺失看待。空表记不会与另一空表记配对。</p>
+<h3>行号和原文</h3><p>小标签指文件的物理行号，声明、表头、空行和引号内换行计入。标记后请在离开前导出，页面不会自动保留材料或标记。</p>
+</dialog>
+<dialog id="columns" aria-labelledby="columnTitle">
+<div class="between"><h2 id="columnTitle">当前比较范围</h2><button data-close>关闭</button></div>
+<div id="mappings"></div>
+</dialog>
+<dialog id="downloads" aria-labelledby="downloadTitle">
+<div class="between"><h2 id="downloadTitle">导出复核材料</h2><button data-close>关闭</button></div>
+<p id="saveStats"></p>
+<h3>新表复核单</h3><p>新表三列原文、旧表和本批前文各类计数、人工标记与依据。不受屏幕筛选影响。</p>
+<button id="summary" class="primary">下载复核单 CSV</button>
+<h3>三列原文</h3><p>两张表中全部选定列和物理行号，可与复核单交叉查证。不会导出其他字段。</p>
+<button id="records">下载原文 CSV</button>
+<p>按文本导入电子表格。危险前缀、数字起始和前导单引号会再加一个英文单引号。仅供人工查阅，不能作为 Anki 更新文件。请只向有权限的人转交。</p>
+<p id="saveNote" role="status"></p><button id="ack" class="plain" hidden>确认复核单已保存</button>
+</dialog>
+<dialog id="confirm" aria-labelledby="clearTitle">
+<h2 id="clearTitle">清空词表和人工标记？</h2><p>本页的资料将被清空，原始文件不受影响。</p>
+<div class="line actions"><button data-close>取消</button><button id="clear" class="primary">确认清空</button></div>
+</dialog>
+</body></html>

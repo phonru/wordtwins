@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IC2bAFoPjcU0YDK+Y6u80tqwLrTATTHKUt7EfaAHtvM=' 'sha256-1/TlHT2QMfuofRbPahTY6c65CVEBnd0IArYhSK5Py3Y=' 'sha256-jpRGGWJlMXzWO8mKkC953w7z+OOlyZdfpoRxRN9sn4w=' 'sha256-2ken9c9XudYWmcJ9xDr66e6AG1pEr43PKY1j243myF0=' 'sha256-oa2ZpxrG+HQ6rtB4AEzBEXBF+MxbepJdKcS4F4qseQo='; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>同形笺 · 词卡批量复核</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192f46;--gray:#556778;--blue:#274c74;--paper:#fff;--accent:#ac422d;--line:#d9e1e6;--pale:#ecf3fa;--type:Georgia,"Yu Mincho","Noto Serif CJK JP",SimSun,serif}
+body{font:14px/1.6 system-ui,"Microsoft YaHei UI",sans-serif;margin:0;background:#f4f6f7;color:var(--ink);font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1{font-size:26px}h2{font-size:18px}h3{font-size:15px}small{font-size:12px;color:var(--gray)}
+[hidden]{display:none!important}input,button,textarea,select{border:1px solid #bdccd5;border-radius:6px;font:inherit;background:white;color:inherit;min-width:0;padding:7px 12px}
+button,select{cursor:pointer}button{white-space:nowrap;font-weight:500}
+button:hover:not(:disabled){background:#edf2f6;border-color:#93aabc}button:disabled{opacity:.45;cursor:default}
+button.primary{color:white;background:var(--blue);border-color:transparent}button.primary:hover:not(:disabled){background:#183958}
+button.plain{color:#225987;font-size:13px;border-color:transparent;background:none;padding:4px 8px}
+:focus-visible{outline:3px solid #d77439;outline-offset:2px}
+.wrap{width:min(94%,1200px);margin:auto}.between,.line,.brand,#numbers,.wordRow,.feature,.meta,.markLine,.actions{display:flex;align-items:center;gap:10px}
+.between,.wordRow{justify-content:space-between}.between,.line{flex-wrap:wrap}
+header{background:white;border-bottom:1px solid var(--line)}header .wrap{min-height:68px;padding:11px 0}
+.brand b{display:grid;place-items:center;background:var(--accent);color:#fffdf4;font:700 25px/1 var(--type);height:36px;width:36px;border-radius:6px;transform:rotate(-4deg);box-shadow:inset 0 0 0 2px #ac422d,inset 0 0 0 3px #ffe1d0}
+.brand strong{font:700 24px var(--type);letter-spacing:.08em}.brand span{border-left:1px solid #b9c9cf;padding-left:15px;margin-left:3px;color:var(--gray);font-size:13px}
+.heading{margin:21px 0 14px}#demo{background:#ffefe4;color:#93422c;padding:3px 8px;border-radius:5px}#coverage,#rule,.note,footer,#detailCount,#tagged{font-size:13px;color:var(--gray)}
+#numbers{border:1px solid var(--line);border-radius:10px;background:#fff;gap:0;padding-block:15px;flex-wrap:wrap}
+#numbers div{flex:1;border-right:1px solid #dce5eb;padding-inline:20px;min-width:0}#numbers div:last-child{border:none}
+#numbers span{display:block;color:var(--gray);font-size:13px}#numbers strong{font:650 27px/1.3 Georgia,serif}
+#numbers div:nth-child(4) strong{color:var(--accent)}
+#rule{margin:10px 0 17px}#message{margin-bottom:14px;padding:10px 14px;border-radius:6px;background:#fff0d6;color:#84450b}
+.desk{display:grid;align-items:start;grid-template-columns:minmax(310px,.75fr) minmax(0,1.45fr);gap:18px}
+#workspace{outline:0;min-width:0}#workspace:focus-visible{outline:2px solid #d77439;border-radius:12px}
+.rail,.focus,#proof,#decision,.empty{border:1px solid var(--line);background:#fff;border-radius:11px;overflow:hidden}
+.filters{padding:17px}.filters .line{flex-wrap:nowrap}.filters select{flex:1}#query{width:100%;margin-top:9px}
+.label{font-size:12px;color:var(--gray);background:#f3f7fa;padding:7px 17px}
+#rows{max-height:740px;overflow:auto}
+.wordRow{padding:14px 17px;border:0;border-radius:0;border-top:1px solid #e3e9ed;width:100%;text-align:left;min-height:87px}
+.wordRow:focus-visible{outline-offset:-4px}.wordRow[aria-current=true]{background:#eaf1f8;box-shadow:inset 4px 0 var(--blue)}
+.unit,.aux{min-width:0}.unit>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:pre}.unit b{font:700 20px var(--type)}
+.unit small{margin-top:3px;font-size:13px}.aux{text-align:right;max-width:60%;flex:none}.aux span{display:block;font-size:12px;color:#304f70;margin-top:5px;white-space:normal}
+.pager{padding:12px 16px;color:var(--gray);font-size:13px}.pager button{padding:4px 9px}
+.empty{text-align:center;color:var(--gray);padding:38px 15px}#rows .empty{border:0}
+.focus{padding:18px 24px 22px;background:#1e3f60;color:white;border-color:#1e3f60}
+.focus .plain{color:white}.focus .plain:hover:not(:disabled){background:#365877}#back{display:none}
+#reference{font-size:13px;color:#d9e6f0}.feature{gap:28px;margin:14px 0 0}
+#entry{flex:0 0 33%;text-align:center;border-right:1px solid #648099;padding-right:18px;min-width:0}
+#word,#reading,#example,.jp>*{display:block;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap;unicode-bidi:plaintext}
+#word{font:650 40px/1.32 var(--type);letter-spacing:.07em}#reading{font-size:16px;color:#ffd9a9;margin-bottom:4px}
+#example{font:500 22px/1.6 var(--type);min-width:0}
+#alert{margin-top:15px;color:#ffe0b4;font-size:13px}
+#proof,#decision{margin-top:14px;padding:18px 22px}.note{margin-top:5px;overflow-wrap:anywhere}
+#relations{border:1px solid #d7e1e9;border-radius:7px;overflow:hidden;margin-top:13px}
+.rel{display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;border-top:1px solid #dee6ec}
+.rel:nth-child(odd){background:#f8fafc}.rel.all{background:#ecf2f7;border:0;font-size:13px;font-weight:600}
+.rel span{padding:7px 12px}.rel button{width:100%;height:100%;border:0;border-radius:0;border-left:1px solid #dee6ec;background:none;color:#215881;padding:7px 4px;line-height:1.5;font-weight:650}
+.rel button:enabled:not([aria-pressed=true]){text-decoration:underline;text-underline-offset:4px}
+.rel button:disabled{color:#617082;opacity:.73;font-weight:400}.rel button[aria-pressed=true]{color:white;background:var(--blue)}
+.rel button:focus-visible{outline-offset:-3px}.rel.otherReading span{color:#913724}
+.sub{margin:18px 0 8px}#detailTitle{scroll-margin:16px}
+.match{display:grid;grid-template-columns:minmax(110px,25%) minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid #e1e6eb}
+.meta{align-items:flex-start;flex-direction:column;gap:5px;color:var(--gray);font-size:12px}.meta b{font-size:12px;font-weight:650;color:var(--blue);background:var(--pale);padding:2px 9px;border-radius:5px}
+.otherReading .meta b,.noReading .meta b,.noExample .meta b{background:#fff0e2;color:#933e20}.exact .meta b{background:#e2f1ec;color:#186449}
+.jp b{font-weight:500;font-size:14px;color:#415d7a}.jp p{font:17px/1.6 var(--type)}.jp small{color:#974b23}
+.jp .diff{font:12px/1.7 system-ui,sans-serif;color:#285980;margin-top:4px}.diff summary{cursor:pointer}
+.diff p{font:13px/1.65 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7fb;padding:7px;border-radius:4px}
+#ePager{padding:10px 0 0}.markLine{margin-top:12px;gap:7px}#note{flex:1}footer{margin:13px 1px 35px}
+dialog{width:min(95%,580px);max-height:90dvh;padding:22px 25px;color:var(--ink);border:1px solid var(--line);border-radius:12px}
+dialog::backdrop{background:#10233780}dialog h3{margin-top:18px}dialog p{margin:8px 0 13px;font-size:14px;color:#3a5062;overflow-wrap:anywhere}
+#inputs{width:min(96%,940px)}#sources{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.source{min-width:0;padding:13px 15px;background:#f4f7fa;border-radius:8px}.source h3{margin:0}
+.source textarea{width:100%;height:138px;resize:vertical;font:14px/1.6 monospace;margin:8px 0;white-space:pre}
+.source input[type=file]{width:100%;max-width:100%;background:transparent;font-size:13px;padding:6px 0;border:0}
+.source .line{font-size:13px;gap:6px}.source .line label{white-space:nowrap}.source .note:empty{display:none}
+.mapping label{display:grid;grid-template-columns:45px minmax(0,1fr);align-items:center;gap:6px;font-size:13px;margin:7px 0}.mapping select{width:100%;padding:6px}
+.actions{justify-content:flex-end;flex-wrap:wrap;margin-top:13px}.error{color:#ab331c}
+.confirm{display:block;margin-block:13px;padding:10px;border-radius:6px;background:#fff1dc;color:#824014}
+@media(max-width:1030px){#numbers div{padding-inline:13px}.desk{gap:12px}.wordRow{padding-inline:12px}.feature{gap:14px}}
+@media(max-width:860px){
+ .wrap{width:94%}.desk{grid-template-columns:minmax(0,1fr)}#back{display:inline-flex}
+ #rows{max-height:250px}.wordRow{min-height:64px;padding:9px 15px}
+ #numbers div{flex:1 0 33.3%}#numbers div:nth-child(3){border:0}#numbers{gap:10px 0}
+ #numbers strong{font-size:23px}.filters{display:flex;gap:9px;align-items:center;padding:11px 15px}
+ .filters .line{flex:1 0 auto}#query{flex:1;margin:0}
+ #sources{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+ .brand span{display:none}nav{width:100%;justify-content:space-between}nav button{font-size:13px;padding-inline:9px}
+ .heading{margin:11px 0;gap:6px}h1{font-size:22px}.filters{display:block}#query{margin-top:8px;width:100%}
+ #numbers span{font-size:12px}#numbers div{padding-inline:9px}#numbers strong{font-size:20px}
+ #proof,#decision,.focus{padding:14px}#word{font-size:29px}#reading{font-size:14px}#example{font-size:17px}
+ #entry{padding-right:10px}#rule{font-size:12px}.rel span{padding:7px}.rel,.rel.all{font-size:12px}
+ .match{grid-template-columns:minmax(86px,32%) minmax(0,1fr);gap:9px}
+ #note{flex-basis:100%;order:-1}#outcome{flex:1}dialog{padding:16px}.actions{gap:5px}
+ .actions button{font-size:13px;padding:7px}#loadDemo{white-space:normal}.source{padding:12px}
+}
+
+</style>
+
+
+
+
+
+</head>
+<body>
+<header><div class="wrap between">
+<div class="line brand"><b aria-hidden="true">同</b><strong>同形笺</strong><span>词卡批量复核</span></div>
+<nav class="line"><button id="help" class="plain">比较规则</button><button id="open">载入词表</button><button id="output" class="primary">导出复核单 ↓</button></nav>
+</div></header>
+<main class="wrap">
+<div class="between heading"><div class="line"><h1>同形词核对</h1><small id="demo">模拟词表</small></div>
+<div class="line"><span id="coverage"></span><button id="info" class="plain">查看选列</button></div></div>
+<div id="numbers"></div>
+<p id="rule">按新表逐行统计，同一行可以有多种关系。“本批前文”只看这行之前的新记录。</p>
+<p id="message" role="status" hidden></p>
+<div class="desk">
+<section class="rail" aria-label="新表记录">
+<div class="filters">
+<div class="line"><select id="filter" aria-label="按关系或标记筛选"><option value="all">全部记录</option>
+<option value="unique">未见同形</option><option value="old">旧表同形</option><option value="prior">本批前文同形</option>
+<option value="exact">三列相同</option><option value="otherReading">读音不同</option><option value="otherExample">同读异例</option>
+<option value="noReading">配对缺读音</option><option value="noExample">同读缺例句</option><option value="warnings">本行提醒</option>
+<option value="marked">已标记</option><option value="unmarked">未标记</option></select>
+<button id="reset" class="plain">重置</button></div>
+<input type="search" id="query" placeholder="查表记、读音或例句" aria-label="查表记、读音或例句" autocomplete="off" maxlength="80">
+</div>
+<div class="between label"><span>新表 · 起始行</span><span id="hits"></span></div>
+<div id="rows"></div>
+<div class="between pager"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+</section>
+<div id="workspace" tabindex="-1">
+<div class="empty" id="blank" hidden></div>
+<div id="record">
+<section class="focus">
+<div class="between"><span id="reference"></span><button class="plain" id="back">返回列表 ↑</button></div>
+<div class="feature">
+<div id="entry" lang="ja"><span id="reading"></span><strong id="word"></strong></div>
+<p id="example" lang="ja"></p>
+</div>
+<div id="alert" hidden></div>
+</section>
+<section id="proof">
+<div class="between"><h2>同形证据</h2><button class="plain" id="allSources">查看全部</button></div>
+<p class="note">点数字查看对应原行。例句不同不代表例句从未出现。</p>
+<div id="relations"></div>
+<div class="between sub"><h3 id="detailTitle" tabindex="-1"></h3><span id="detailCount"></span></div>
+<div id="evidence"></div>
+<div class="between pager" id="ePager"><button id="ePrev">上一页</button><span id="ePage"></span><button id="eNext">下一页</button></div>
+</section>
+<section id="decision">
+<div class="between"><h2>人工标记</h2><span id="tagged"></span></div>
+<div class="line markLine"><select id="outcome" aria-label="选择标记"><option value="">不标记</option></select>
+<input id="note" placeholder="核对依据，可留空" aria-label="核对依据" autocomplete="off" maxlength="160">
+<button class="primary" id="mark">记录</button></div>
+<p id="actionNote" class="note" role="status"></p><button class="plain" id="cancelNote" hidden>取消本行输入</button>
+</section>
+</div></div></div>
+<footer class="between"><span>同形笺 1.0.0　·　只在本页处理，不写回笔记</span><button id="erase" class="plain">清空本页</button></footer>
+</main>
+<dialog id="inputs" aria-labelledby="inputsTitle">
+<div class="between"><h2 id="inputsTitle">载入一批词卡</h2><button data-close>取消</button></div>
+<p>选 UTF-8 笔记纯文本，或粘贴表格。新表必填，旧表可留空。只载入要比较的范围，建议每次处理一种笔记类型。每表最多 8 MiB、20,000 条。</p>
+<div id="sources"></div>
+<p id="mappingInfo" hidden>按两张表各自的列序映射。核实三列和首条样例，所有选中表记按字面比较。不自动限制笔记类型和牌组。</p>
+<label class="confirm" id="replaceBox" hidden><input id="replace" type="checkbox">已保存所需记录，同意替换本页资料及标记。</label>
+<p id="inputNote" class="error" role="alert"></p>
+<div class="line actions"><button id="loadDemo" class="plain">填入模拟词表</button><button id="preview">核对列</button><button id="apply" class="primary" disabled>开始复核</button></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="between"><h2 id="guideTitle">怎样读同形证据</h2><button data-close>关闭</button></div>
+<h3>先定范围</h3>
+<p>比较的是所选三列的文字。Anki 普通导入的匹配受首字段、笔记类型、牌组、GUID 和设置影响。这里不预测添加、更新或跳过，也不判断语义或是否已掌握。HTML 当文字显示，不运行内容。</p>
+<h3>一对只计入一类</h3>
+<p>同形要求非空表记完全相同。同形后，先看任一方是否缺读音，再看读音文字是否不同。读音相同才比较例句，依次检查缺例句、例句相同或不同。一条新记录可以同时命中多条旧记录和多条本批前文。</p>
+<p>完全相同只说明三列一致。假名写法不同不必然代表实际读音不同。不会忽略首尾空白或统一全半角、异体字。只有空白或隐藏字符的单元格按缺失看待。空表记不会与另一空表记配对。</p>
+<h3>行号和原文</h3><p>小标签指文件的物理行号，声明、表头、空行和引号内换行计入。标记后请在离开前导出，页面不会自动保留材料或标记。</p>
+</dialog>
+<dialog id="columns" aria-labelledby="columnTitle">
+<div class="between"><h2 id="columnTitle">当前比较范围</h2><button data-close>关闭</button></div>
+<div id="mappings"></div>
+</dialog>
+<dialog id="downloads" aria-labelledby="downloadTitle">
+<div class="between"><h2 id="downloadTitle">导出复核材料</h2><button data-close>关闭</button></div>
+<p id="saveStats"></p>
+<h3>新表复核单</h3><p>新表三列原文、旧表和本批前文各类计数、人工标记与依据。不受屏幕筛选影响。</p>
+<button id="summary" class="primary">下载复核单 CSV</button>
+<h3>三列原文</h3><p>两张表中全部选定列和物理行号，可与复核单交叉查证。不会导出其他字段。</p>
+<button id="records">下载原文 CSV</button>
+<p>按文本导入电子表格。危险前缀、数字起始和前导单引号会再加一个英文单引号。仅供人工查阅，不能作为 Anki 更新文件。请只向有权限的人转交。</p>
+<p id="saveNote" role="status"></p><button id="ack" class="plain" hidden>确认复核单已保存</button>
+</dialog>
+<dialog id="confirm" aria-labelledby="clearTitle">
+<h2 id="clearTitle">清空词表和人工标记？</h2><p>本页的资料将被清空，原始文件不受影响。</p>
+<div class="line actions"><button data-close>取消</button><button id="clear" class="primary">确认清空</button></div>
+</dialog>
+<script>
+(function(root){
+  'use strict';
+  const max={bytes:8*1048576,rows:20000,columns:128,cells:400000,field:32767};
+  const delimiters={tab:'\t',comma:',',semicolon:';',',':',',';':';'};
+  const special=['guid column','notetype column','deck column','tags column'];
+  const known=['separator','columns','html','notetype','deck','tags',...special];
+  const check=(b,m)=>{if(!b)throw Error(m);};
+  function decode(bytes){
+    check(bytes.byteLength<=max.bytes,'每个文件最多 8 MiB');
+    try{return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);}
+    catch{throw Error('请提供 UTF-8 文本文件');}
+  }
+  function scan(text,delimiter,startLine,maxCount){
+    let i=0,line=startLine,cells=0;
+    const rows=[];
+    const lineBreak=()=>text[i]==='\n'||text[i]==='\r';
+    function advance(){
+      i+=text[i]==='\r'&&text[i+1]==='\n'?2:1;line++;
+    }
+    function field(){
+      const quote=text[i]==='"';
+      if(quote)i++;
+      let p=i;
+      while(i<text.length){
+        if(!quote&&(text[i]===delimiter||lineBreak()))break;
+        if(text[i]==='"'){
+          check(quote,'第 '+line+' 行未加引号的字段内有引号');
+          if(text[i+1]!=='"')break;
+          i+=2;
+        }else if(lineBreak())advance();else i++;
+        check(i-p<=2*max.field,'第 '+line+' 行字段过长');
+      }
+      const value=quote?text.slice(p,i).replaceAll('""','"'):text.slice(p,i);
+      check(value.length<=max.field,'第 '+line+' 行字段超过 32,767 个字符单位');
+      if(quote){
+        check(text[i]==='"','第 '+line+' 行前的引号未闭合');
+        i++;
+        check(i===text.length||text[i]===delimiter||lineBreak(),'第 '+line+' 行闭合引号后有多余文字');
+      }
+      return value;
+    }
+    while(i<text.length){
+      if(lineBreak()){advance();continue;}
+      check(rows.length<maxCount,'记录数超过 '+maxCount+' 行');
+      check(text[i]!=='#','第 '+line+' 行以 # 开头，请核实注释或将字段加引号');
+      const first=line,values=[field()];
+      while(text[i]===delimiter){
+        check(values.length<max.columns,'第 '+line+' 行超过 128 列');
+        i++;values.push(field());
+      }
+      cells+=values.length;check(cells<=max.cells,'每表最多 400,000 格');
+      if(rows.length)check(values.length===rows[0].values.length,'第 '+first+' 行有 '+values.length+' 列，预期 '+rows[0].values.length+' 列');
+      rows.push({values,line:first,end:line});
+      if(lineBreak())advance();
+    }
+    return rows;
+  }
+  function parse(text,options={}){
+    check(typeof text==='string'&&text.length<=max.bytes&&new TextEncoder().encode(text).length<=max.bytes,'每表最多 8 MiB');
+    check(!/[\p{Cs}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/u.test(text),'表内含无效或控制字符');
+    if(text.startsWith('\uFEFF'))text=text.slice(1);
+    check(!text.startsWith('\uFEFF'),'文件开头有重复 BOM');
+    const metadata=new Map();
+    let p=0,line=1;
+    while(text[p]==='#'){
+      const end=text.slice(p).search(/[\r\n]/),s=end<0?text.slice(p):text.slice(p,p+end);
+      const m=/^#([A-Za-z ]+):(.*)$/u.exec(s);
+      check(m&&known.includes(m[1].toLowerCase()),'第 '+line+' 行不是支持的 Anki 声明，文字以 # 开头时请加引号');
+      const key=m[1].toLowerCase();
+      check(!metadata.has(key),'第 '+line+' 行重复声明 '+key);
+      metadata.set(key,{value:m[2],line});
+      check(s.length<=8192,'声明行过长');
+      p+=s.length;p+=text[p]==='\r'&&text[p+1]==='\n'?2:p<text.length?1:0;line++;
+    }
+    const meta=k=>metadata.get(k)?.value?.trim();
+    const html=meta('html')?.toLowerCase();
+    check(html===undefined||html==='true'||html==='false','HTML 声明须为 true 或 false');
+    const manual=options.delimiter??'auto';
+    check(['auto','tab','comma','semicolon'].includes(manual),'未知分隔符');
+    const declared=meta('separator')?.toLowerCase();
+    check(declared===undefined||Object.hasOwn(delimiters,declared),'仅识别制表符、逗号或分号的声明');
+    check(!declared||manual==='auto'||delimiters[declared]===delimiters[manual],'所选分隔符与文件声明不同');
+    let sep=delimiters[declared]||delimiters[manual];
+    const main=text.slice(p);
+    if(!sep){
+      // Never shift a declared metadata column by silently choosing one of
+      // several possible delimiters. Quoted punctuation is not a separator.
+      const probe=metadata.get('columns')?.value??main;
+      const seen=new Map([['\t',0],[',',0],[';',0]]);
+      let quoted=false;
+      for(let j=0;j<probe.length;j++){
+        const ch=probe[j];
+        if(ch==='"'){
+          if(quoted&&probe[j+1]==='"')j++;
+          else quoted=!quoted;
+        }else if(!quoted){
+          if(ch==='\r'||ch==='\n'){
+            if([...seen.values()].some(Boolean)||j&&probe[j-1]!=='\n'&&probe[j-1]!=='\r')break;
+          }else if(seen.has(ch))seen.set(ch,seen.get(ch)+1);
+        }
+      }
+      const choices=[...seen.keys()].filter(k=>seen.get(k)>=2);
+      check(choices.length<=1,'检测到多种可能的分隔符，请手动指定，避免选错列');
+      sep=choices[0]??'\t';
+    }
+    const rows=scan(main,sep,line,max.rows+1);
+    check(rows.length,'没有可读的记录');
+    const n=rows[0].values.length;
+    check(n>=3,'至少需要 3 列，请确认分隔符');
+    let labels;
+    if(metadata.has('columns')){
+      const d=metadata.get('columns');
+      check(!options.header,'已有 #columns 声明，无需把第一条记录当表头');
+      labels=scan(d.value,sep,d.line,1)[0]?.values;
+      check(labels?.length===n,'#columns 的列数与记录不符');
+    }else if(options.header)labels=rows.shift().values;
+    if(labels)check(labels.every(s=>s.length<=120&&!/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(s)),'列名过长或含控制字符');
+    check(rows.length&&rows.length<=max.rows,'每表需要 1 到 20,000 条数据');
+    const specialColumns=new Map();
+    for(const key of special)if(metadata.has(key)){
+      const value=meta(key),pos=Number(value)-1;
+      check(/^[1-9]\d{0,2}$/.test(value)&&pos<n,key+' 不在表格范围内');
+      check(!specialColumns.has(pos),'特殊列不能共用一个位置');
+      specialColumns.set(pos,key.split(' ')[0]);
+    }
+    const columns=Array.from({length:n},(_,i)=>i).filter(i=>!specialColumns.has(i));
+    check(columns.length>=3,'去除特殊列后，至少还要有三列');
+    const types=new Set();
+    const type=[...specialColumns.keys()].find(k=>specialColumns.get(k)==='notetype');
+    if(type!==undefined)for(const row of rows)types.add(row.values[type]);
+    else if(meta('notetype'))types.add(meta('notetype'));
+    return {rows,labels:labels||Array(n).fill(''),columns,specialColumns,delimiter:sep,html:html==='true',
+      hasGuid:metadata.has('guid column'),typeCount:types.size};
+  }
+  function extract(table,cols){
+    check(Array.isArray(cols)&&cols.length===3&&new Set(cols).size===3&&cols.every(n=>table.columns.includes(n)),
+      '表记、读音、例句必须是三个不同的普通列');
+    return table.rows.map(({line,end,values})=>({word:values[cols[0]],reading:values[cols[1]],example:values[cols[2]],line,end}));
+  }
+  const api={parse,decode,extract,max};
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.TwinText=api;
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const relations={exact:'三列相同',otherReading:'读音不同',otherExample:'同读异例',noReading:'缺读音',noExample:'同读缺例句'};
+  const keys=Object.keys(relations);
+  const hidden=/[\p{Default_Ignorable_Code_Point}\p{Cf}\u2800]/u;
+  const empty=s=>!s.trim()||/^[\s\p{Default_Ignorable_Code_Point}\p{Cf}\u2800]*$/u.test(s);
+  function warnings(r){
+    const out=[];
+    if(empty(r.word))out.push('缺表记');
+    if(empty(r.reading))out.push('缺读音');
+    if(empty(r.example))out.push('缺例句');
+    const fields=[r.word,r.reading,r.example];
+    if(fields.some(s=>s.trim()!==s))out.push('首尾空白');
+    if(fields.some(s=>hidden.test(s)))out.push('含隐藏字符');
+    if(fields.some(s=>/[<>&]/.test(s)))out.push('按字面比较');
+    return out;
+  }
+  function classify(target,source){
+    if(empty(target.word)||target.word!==source.word)return null;
+    if(empty(target.reading)||empty(source.reading))return 'noReading';
+    if(target.reading!==source.reading)return 'otherReading';
+    if(empty(target.example)||empty(source.example))return 'noExample';
+    return target.example===source.example?'exact':'otherExample';
+  }
+  function difference(a,b){
+    if(a===b)return null;
+    const x=[...a],y=[...b];
+    let i=0;while(x[i]===y[i])i++;
+    function show(c){
+      if(c===undefined)return '结束';
+      const named={' ':'空格','　':'全角空格','\t':'制表符','\r':'回车','\n':'换行','\u00A0':'不换行空格'};
+      const name=named[c]??(hidden.test(c)?'隐藏字符':'「'+c+'」');
+      return name+' U+'+c.codePointAt(0).toString(16).padStart(4,'0').toUpperCase();
+    }
+    const why=a.trim()===b.trim()?'仅首尾空白不同':
+      a.normalize('NFC')===b.normalize('NFC')?'NFC 规范化后相同':
+      a.normalize('NFKC')===b.normalize('NFKC')?'NFKC 兼容规范化后相同':'';
+    return {number:i+1,left:show(x[i]),right:show(y[i]),why};
+  }
+  function append(index,r){
+    if(empty(r.word))return;
+    let group=index.get(r.word);
+    if(!group){group={rows:[],readings:new Map(),missing:0};index.set(r.word,group);}
+    group.rows.push(r);
+    if(empty(r.reading)){group.missing++;return;}
+    let family=group.readings.get(r.reading);
+    if(!family){family={count:0,examples:new Map(),missing:0};group.readings.set(r.reading,family);}
+    family.count++;
+    if(empty(r.example))family.missing++;
+    else family.examples.set(r.example,(family.examples.get(r.example)||0)+1);
+  }
+  // A snapshot keeps scalar totals, never a copy of the matching group.
+  function counts(index,r){
+    const g=index.get(r.word);
+    const all=g?.rows.length||0;
+    const answer={all,exact:0,otherReading:0,otherExample:0,noReading:0,noExample:0};
+    if(!g)return answer;
+    if(empty(r.reading)){answer.noReading=all;return answer;}
+    const f=g.readings.get(r.reading);
+    answer.noReading=g.missing;
+    answer.otherReading=all-g.missing-(f?.count||0);
+    if(!f)return answer;
+    answer.noExample=empty(r.example)?f.count:f.missing;
+    answer.exact=f.examples.get(r.example)||0;
+    answer.otherExample=f.count-answer.noExample-answer.exact;
+    return answer;
+  }
+  function compare(existing,incoming){
+    const old=new Map(),prior=new Map(),entries=[];
+    for(const row of existing)append(old,row);
+    for(const [i,row] of incoming.entries()){
+      const entry={row,i,old:counts(old,row),prior:counts(prior,row),warnings:warnings(row)};
+      entry.types=keys.filter(k=>entry.old[k]||entry.prior[k]);
+      entries.push(entry);
+      append(prior,row);
+    }
+    return {entries,old,prior,existing,incoming};
+  }
+  function evidence(model,i,side,filter='all'){
+    if(!['old','prior'].includes(side)||(filter!=='all'&&!keys.includes(filter)))throw Error('未知来源或关系');
+    const item=model.entries[i];
+    if(!item)throw Error('找不到新表记录');
+    const limit=item[side].all,answers=[];
+    if(!limit)return answers;
+    const list=model[side].get(item.row.word).rows;
+    for(let n=0;n<limit;n++){
+      const row=list[n],type=classify(item.row,row);
+      if(filter==='all'||filter===type)answers.push({row,type,side});
+    }
+    return answers;
+  }
+  function stats(m){
+    const list=m.entries;
+    return {all:list.length,seen:list.filter(x=>x.old.all).length,again:list.filter(x=>x.prior.all).length,
+      unique:list.filter(x=>!empty(x.row.word)&&!x.old.all&&!x.prior.all).length,
+      incomplete:list.filter(x=>x.types.includes('noReading')||x.types.includes('noExample')||
+        [x.row.word,x.row.reading,x.row.example].some(empty)).length,
+      ...Object.fromEntries(keys.map(k=>[k,list.filter(x=>x.types.includes(k)).length]))};
+  }
+  const api={relations,keys,empty,warnings,classify,difference,compare,evidence,stats};
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.WordMatch=api;
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const C=typeof module==='object'&&module.exports?require('./compare.js'):root.WordMatch;
+  const outcomes={look:'待查资料',different:'保留其他读法',example:'保留其他例句',seen:'已核对'};
+  function literal(value){
+    if(!value)return '';
+    return /^[\s\p{Default_Ignorable_Code_Point}\p{Cf}\u2800]*['=@+\-＋－＠＝0-9]/u.test(value)?"'"+value:value;
+  }
+  function checkFields(rows){
+    for(const r of rows)for(const key of ['word','reading','example']){
+      if(literal(r[key]).length>32767)throw Error('第 '+r.line+' 行选定字段加安全前缀后超过 32,767 个字符单位，请缩短该字段');
+    }
+  }
+  function csv(rows){
+    const result=['\uFEFF'],encoder=new TextEncoder();
+    let bytes=3;
+    for(const row of rows){
+      const line=row.map(v=>{
+        const text=String(v);
+        if(text.length>32767)throw Error('清单单元格超过 32,767 个字符单位，请分表复核');
+        return '"'+text.replaceAll('"','""')+'"';
+      }).join(',')+'\r\n';
+      bytes+=encoder.encode(line).length;
+      if(bytes>24*1048576)throw Error('清单超过 24 MiB，请分表复核');
+      result.push(line);
+    }
+    return result.join('');
+  }
+  function base(row){
+    return [row.line,row.end??row.line,literal(row.word),literal(row.reading),literal(row.example)];
+  }
+  const cols=['起始行','结束行','表记','读音','例句'];
+  function* summaries(model,marks,demo){
+    const labels=['同形总数',...Object.values(C.relations)];
+    yield ['用途',...cols,'本行提醒',...['旧表','本批前文'].flatMap(side=>labels.map(t=>side+'·'+t)),'人工标记','依据'];
+    for(const item of model.entries){
+      const mark=marks.get(item.i);
+      if(mark&&(!Object.hasOwn(outcomes,mark.type)||typeof mark.note!=='string'||mark.note.length>160))throw Error('人工标记格式异常');
+      yield [demo?'模拟词表':'三列文字复核',...base(item.row),item.warnings.join('、'),
+        ...[item.old,item.prior].flatMap(g=>[g.all,...C.keys.map(k=>g[k])]),
+        mark?outcomes[mark.type]:'',mark?literal(mark.note):''];
+    }
+  }
+  function* references(model,demo){
+    yield ['用途','来源',...cols,'提醒'];
+    for(const [name,group] of [['旧表',model.existing],['新表',model.incoming]]){
+      for(const row of group)yield [demo?'模拟词表':'三列原文',name,...base(row),C.warnings(row).join('、')];
+    }
+  }
+  const api={outcomes,checkFields,summary:(m,marks=new Map(),demo=false)=>csv(summaries(m,marks,demo)),
+    records:(m,demo=false)=>csv(references(m,demo))};
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.WordReport=api;
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const T=TwinText,C=WordMatch,roles=['表记','读音','例句'];
+  const sample={
+    old:'表记\t读音\t例句\n人気\tにんき\t人気がある\n橋\t\t橋を渡る',
+    incoming:'表记\t读音\t例句\n人気\tひとけ\t人気がない\n人気\tにんき\t人気が高い\n人気\tにんき\t人気がある\n橋\tはし\t橋を渡る\n雨\tあめ\t雨が降る\n雨\tあめ\t雨が降る'
+  };
+  const sides=['old','incoming'];
+  const label=k=>k==='old'?'旧表':'新表';
+  const check=(ok,msg)=>{if(!ok)throw Error(msg);};
+  function description(t,cols){
+    if(!t)return '未提供，仅检查本批前文。';
+    const fmt=t.delimiter==='\t'?'制表符':t.delimiter===','?'逗号':'分号';
+    const info=[t.rows.length+' 条，'+t.rows[0].values.length+' 列，'+fmt+'分隔。'];
+    if(cols)info.push(cols.map((a,i)=>roles[i]+'用第 '+(a+1)+' 列').join('，')+'。'+
+      (cols[0]===t.columns[0]?'表记在首个普通字段。':'表记不在首个普通字段。'));
+    if(t.specialColumns.size)info.push('特殊列不参与选列。');
+    if(t.hasGuid)info.push('有 GUID 列，不模拟匹配。');
+    if(t.typeCount>1)info.push('含 '+t.typeCount+' 种笔记类型，按表记跨类型比较。');
+    if(t.html)info.push('HTML 按原文比较。');
+    return info.join(' ');
+  }
+  function connect({$,on,el,put,install,needsConfirm}){
+    const slots={};
+    let parsed=null;
+    function revise(){
+      parsed=null;
+      for(const sub of Object.values(slots))sub.panel.replaceChildren();
+      $('apply').disabled=true;$('mappingInfo').hidden=true;$('replace').checked=false;
+      put('inputNote','');
+      $('preview').disabled=Object.values(slots).some(s=>s.pending||s.failed);
+    }
+    function reset(slot){
+      if(slot.example){slot.header.checked=false;slot.format.value='auto';slot.example=false;}
+      slot.ticket++;slot.pending=slot.failed=false;slot.raw=null;
+      slot.file.value='';slot.state.textContent='';slot.drop.hidden=true;
+    }
+    function setup(side){
+      const section=el('section','','source'),name=label(side),area=el('textarea'),file=el('input'),
+        format=el('select'),header=el('input'),panel=el('div','','mapping'),state=el('p','','note'),drop=el('button','略过旧表','plain');
+      area.id=side;area.spellcheck=false;area.autocomplete='off';area.wrap='off';
+      area.placeholder=side==='old'?'旧表可留空':'表记　读音　例句（请用制表符、逗号或分号分隔）';
+      area.setAttribute('aria-label',name+'内容');file.type='file';file.id=side+'File';file.accept='.tsv,.csv,.txt';
+      file.setAttribute('aria-label','选择'+name+'文件');
+      format.id=side+'Format';format.setAttribute('aria-label',name+'分隔符');
+      for(const [k,v] of [['auto','自动判断'],['tab','制表符'],['comma','逗号'],['semicolon','分号']])format.add(new Option(v,k));
+      header.type='checkbox';header.id=side+'Header';
+      const line=el('div','','line'),caption=el('label');caption.append(header,' 第一行为列名');line.append(format,caption);
+      section.append(el('h3',name),file,area,line,state,drop,panel);$('sources').append(section);
+      const slot=slots[side]={area,file,format,header,panel,state,drop,ticket:0};reset(slot);
+      drop.addEventListener('click',()=>{reset(slot);area.value='';revise();});
+      area.addEventListener('input',()=>{reset(slot);revise();});
+      for(const item of [format,header])item.addEventListener('change',()=>{slot.example=false;revise();});
+      file.addEventListener('change',async()=>{
+        const entry=file.files[0];if(!entry)return;
+        reset(slot);const id=slot.ticket;
+        area.value='';state.textContent='读取中…';slot.pending=true;revise();
+        try{
+          check(entry.size<=T.max.bytes,'文件超过 8 MiB');
+          const bytes=await entry.arrayBuffer();
+          if(id!==slot.ticket||!$('inputs').open)return;
+          slot.raw=T.decode(bytes);area.value=slot.raw;
+          check(slot.raw.length>0,'文件为空');
+          state.textContent=entry.name+' · 已读入';
+        }catch(err){
+          if(id===slot.ticket){state.textContent='未读入。'+err.message;slot.failed=true;drop.hidden=side!=='old';}
+        }finally{if(id===slot.ticket){slot.pending=false;revise();}}
+      });
+    }
+    function fill(demo=false){
+      for(const k of sides){
+        const slot=slots[k];reset(slot);slot.area.value=demo?sample[k]:'';
+        slot.header.checked=demo;slot.format.value='auto';slot.example=demo;
+      }
+      revise();
+    }
+    function raw(k){return slots[k].raw??slots[k].area.value;}
+    function map(side,t){
+      const {panel}=slots[side];panel.append(el('p',description(t),'note'));
+      if(!t)return;
+      const first=t.rows[0],excerpt=idx=>first.values[idx].replace(/\s/g,' ').slice(0,38)||'（空）';
+      for(const [i,role] of roles.entries()){
+        const label=el('label',role),select=el('select');
+        select.id=side+'Col'+i;select.setAttribute('aria-label',(side==='old'?'旧表':'新表')+role+'列');
+        for(const idx of t.columns){
+          const title=(idx+1)+' · '+(t.labels[idx]?t.labels[idx]+' / ':'')+excerpt(idx);
+          select.add(new Option(title,String(idx)));
+        }
+        select.selectedIndex=i;label.append(select);panel.append(label);
+        select.addEventListener('change',()=>{$('replace').checked=false;put('inputNote','');});
+      }
+    }
+    function preview(){
+      revise();if($('preview').disabled)return;
+      const tables={};
+      try{
+        for(const k of sides){
+          const text=raw(k);
+          try{
+            tables[k]=!text&&k==='old'?null:T.parse(text,{delimiter:slots[k].format.value,header:slots[k].header.checked});
+          }catch(err){throw Error(label(k)+' · '+err.message);}
+        }
+        parsed=tables;
+        for(const k of sides)map(k,tables[k]);
+        $('mappingInfo').hidden=false;$('apply').disabled=false;
+        $('mappingInfo').scrollIntoView({block:'nearest'});
+      }catch(err){put('inputNote',err.message);}
+    }
+    function apply(){
+      if(!parsed||$('apply').disabled)return;
+      if(needsConfirm()&&!$('replace').checked)return put('inputNote','请确认是否替换已有词表和标记。');
+      try{
+        const extracted={},info={};
+        for(const k of sides){
+          const mapping=parsed[k]?roles.map((r,i)=>Number($(k+'Col'+i).value)):null;
+          try{
+            extracted[k]=mapping?T.extract(parsed[k],mapping):[];
+            WordReport.checkFields(extracted[k]);
+          }
+          catch(err){throw Error(label(k)+' · '+err.message);}
+          info[k]=description(parsed[k],mapping);
+        }
+        const demo=sides.every(k=>slots[k].example&&raw(k)===sample[k]);
+        const model=C.compare(extracted.old,extracted.incoming);
+        install({model,info,demo});
+        close();
+      }catch(err){put('inputNote',err.message);}
+    }
+    function close(){fill();$('inputs').close();}
+    sides.forEach(setup);
+    on('open',()=>{fill();$('replaceBox').hidden=!needsConfirm();$('inputs').showModal();});
+    on('preview',preview);on('apply',apply);on('loadDemo',()=>{fill(true);preview();});
+    $('inputs').querySelector('[data-close]').addEventListener('click',close);
+    $('inputs').addEventListener('cancel',e=>{e.preventDefault();close();});
+    fill(true);preview();apply();
+  }
+  root.WordIntake={connect};
+})(globalThis);
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const C=WordMatch,R=WordReport;
+  const $=id=>document.getElementById(id),put=(id,t)=>{$(id).textContent=t;};
+  const on=(id,f)=>$(id).addEventListener('click',f);
+  function el(tag,text='',cls=''){
+    const x=document.createElement(tag);x.textContent=text;x.className=cls;return x;
+  }
+  const ordinary=s=>C.empty(s)?'（空）':s;
+  const loc=r=>r.end&&r.line!==r.end?r.line+'–'+r.end:String(r.line);
+  const sideName={old:'旧表',prior:'本批前文'};
+  const pageSize=20,detailSize=6;
+  let data=null,dirty=false,marks=new Map(),selected=-1,page=0,rows=[],detailPage=0,details=[],scope='',stats=null;
+  const current=()=>data?.model.entries[selected];
+  function message(t){$('message').hidden=!t;put('message',t);}
+  function coverage(){
+    $('demo').hidden=!data?.demo;
+    put('coverage',data?'旧表 '+data.model.existing.length+' 条 · 新表 '+stats.all+' 条':'尚无词表');
+    $('numbers').replaceChildren();
+    for(const [key,title] of [['seen','旧表有同形'],['again','本批已有同形'],['exact','有三列相同'],['otherReading','读音不同'],['otherExample','同读异例'],['incomplete','涉及缺值']]){
+      const i=el('div');i.append(el('span',title),el('strong',data?stats[key]:'—'));$('numbers').append(i);
+    }
+    for(const id of ['output','info','filter','reset','query','erase'])$(id).disabled=!data;
+    message(drafts.size?'还有 '+drafts.size+' 条未记录的输入，请记录或取消。':dirty?'有未保存的标记。关闭或更换词表前请导出复核单。':'');
+  }
+  function selectedRows(){
+    const term=$('query').value,mode=$('filter').value;
+    return (data?.model.entries||[]).filter(item=>{
+      if(term&&![item.row.word,item.row.reading,item.row.example].some(s=>s.includes(term)))return false;
+      switch(mode){
+        case 'all':return true;
+        case 'old':return item.old.all>0;
+        case 'prior':return item.prior.all>0;
+        case 'unique':return !C.empty(item.row.word)&&!item.types.length;
+        case 'warnings':return item.warnings.length>0;
+        case 'marked':return marks.has(item.i);
+        case 'unmarked':return !marks.has(item.i);
+        default:return item.types.includes(mode);
+      }
+    });
+  }
+  function statusLabel(item){
+    if(C.empty(item.row.word))return '缺表记';
+    if(!item.types.length)return '未见同形';
+    const tags=item.types.slice(0,2).map(k=>C.relations[k]);
+    return tags.join(' / ')+(item.types.length>2?' 等 '+item.types.length+' 类':'');
+  }
+  function select(i){
+    if(selected!==i){selected=i;updateSelection();renderRecord();}
+    if(matchMedia('(max-width:860px)').matches)$('workspace').focus();
+  }
+  function updateSelection(){
+    for(const b of $('rows').querySelectorAll('button'))b.setAttribute('aria-current',String(Number(b.dataset.index)===selected));
+  }
+  const drafts=new Map();
+  function renderList(follow=false){
+    rows=selectedRows();
+    const where=rows.findIndex(r=>r.i===selected);
+    if(follow&&where>=0)page=Math.floor(where/pageSize);
+    page=Math.max(0,Math.min(page,Math.ceil(rows.length/pageSize)-1));
+    const currentPage=rows.slice(page*pageSize,(page+1)*pageSize);
+    if(!currentPage.some(x=>x.i===selected))selected=currentPage[0]?.i??-1;
+    $('rows').replaceChildren();
+    for(const item of currentPage){
+      const b=el('button','','wordRow');b.dataset.index=item.i;
+      const left=el('div','','unit'),right=el('div','','aux');
+      const label=el('b',ordinary(item.row.word)),read=el('small',ordinary(item.row.reading));
+      left.lang='ja';left.append(label,read);
+      const status=drafts.has(item.i)?'待记录':marks.has(item.i)?'已标记':'';
+      right.append(el('small','行 '+loc(item.row)+(status?' · '+status:'')),el('span',statusLabel(item)));
+      b.append(left,right);b.addEventListener('click',()=>select(item.i));$('rows').append(b);
+    }
+    updateSelection();
+    if(!currentPage.length)$('rows').append(el('div',data?'未找到符合条件的记录':'请载入新词表','empty'));
+    put('hits',rows.length+' 条');put('page',rows.length?(page+1)+' / '+Math.ceil(rows.length/pageSize)+' 页':'0 条');
+    $('prev').disabled=!page;$('next').disabled=(page+1)*pageSize>=rows.length;
+    $('rows').scrollTop=0;
+    $('rows').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+    renderRecord();
+  }
+  function resetList(){
+    $('filter').value='all';$('query').value='';page=0;selected=-1;renderList();
+  }
+  function relationRows(){
+    const item=current();
+    const box=$('relations');box.replaceChildren();
+    for(const [key,label] of Object.entries({all:'证据来源',...C.relations})){
+      const line=el('div','','rel '+key);
+      line.append(el('span',label));
+      for(const side of ['old','prior']){
+        const n=item[side][key],token=side+'-'+key;
+        const title=sideName[side]+(key==='all'?'全部':label)+' '+n+' 行';
+        const b=el('button',key==='all'?sideName[side]+' '+n:n);
+        b.dataset.scope=token;b.disabled=!n;
+        b.setAttribute('aria-pressed',String(scope===token));b.setAttribute('aria-label',title);
+        b.addEventListener('click',()=>{
+          scope=token;loadEvidence(side,key);
+          $('detailTitle').focus();
+        });
+        line.append(b);
+      }
+      box.append(line);
+    }
+  }
+  function loadEvidence(side=null,key='all'){
+    detailPage=0;
+    const found=s=>C.evidence(data.model,selected,s,key);
+    details=side?found(side):[...found('old'),...found('prior')];
+    put('detailTitle',!side?'全部原行':sideName[side]+' · '+(key==='all'?'全部同形':C.relations[key]));
+    for(const btn of $('relations').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.scope===scope));
+    showEvidence();
+  }
+  function showEvidence(){
+    $('evidence').replaceChildren();
+    put('detailCount',details.length+' 行');
+    const total=Math.ceil(details.length/detailSize);
+    $('ePager').hidden=total<2;put('ePage',total?(detailPage+1)+' / '+total:'');
+    $('ePrev').disabled=!detailPage;$('eNext').disabled=detailPage+1>=total;
+    if(!details.length)$('evidence').append(el('p',C.empty(current().row.word)?
+      '表记缺失，不进行配对。':'在旧表与本批前文中未见完全相同的表记。','note'));
+    for(const {row,type,side} of details.slice(detailPage*detailSize,(detailPage+1)*detailSize)){
+      const card=el('article','','match '+type);
+      const meta=el('div','','meta');meta.append(el('b',C.relations[type]),el('span',sideName[side]+' 行 '+loc(row)));
+      const text=el('div','','jp');text.lang='ja';
+      text.append(el('b',ordinary(row.reading)),el('p',ordinary(row.example)));
+      if(type==='otherReading'||type==='otherExample'){
+        const field=type==='otherReading'?'reading':'example';
+        const diff=C.difference(current().row[field],row[field]);
+        const explain=el('details','','diff');
+        const name=field==='reading'?'读音':'例句';
+        explain.append(el('summary',name+'第 '+diff.number+' 个字符起不同'+(diff.why?' · '+diff.why:'')),
+          el('p','新表当前行 '+diff.left+'　/　'+sideName[side]+' '+diff.right));
+        explain.lang='zh-CN';text.append(explain);
+      }
+      const flags=C.warnings(row);if(flags.length)text.append(el('small',flags.join('、')));
+      card.append(meta,text);$('evidence').append(card);
+    }
+  }
+  function refreshMark(){
+    const mark=marks.get(selected),pending=drafts.get(selected);
+    $('outcome').value=(pending||mark)?.type||'';$('note').value=(pending||mark)?.note||'';
+    put('tagged','本批已标记 '+marks.size+' 条');
+    $('cancelNote').hidden=!pending;
+    put('actionNote',pending?'此行有未记录的输入，点击「记录」保留。':mark?'当前标记 · '+R.outcomes[mark.type]:'标记只写入复核单，不会更改两张原表。');
+  }
+  function renderRecord(){
+    const item=current();scope='';details=[];
+    $('blank').hidden=!!item;$('record').hidden=!item;put('blank',data?'没有符合当前筛选的记录。':'从「载入词表」开始。');
+    for(const id of ['word','reading','example','reference','alert','relations','evidence','detailCount','detailTitle'])put(id,'');
+    refreshMark();
+    if(!item)return;
+    const r=item.row;
+    put('reference','新表 · 行 '+loc(r));put('word',ordinary(r.word));put('reading',ordinary(r.reading));put('example',ordinary(r.example));
+    const flags=item.warnings.slice();
+    if(item.types.includes('exact')&&item.types.includes('otherExample'))flags.push('已有三列相同的记录，也有其他例句');
+    put('alert',flags.join('　·　'));$('alert').hidden=!flags.length;
+    relationRows();loadEvidence();
+  }
+  function edit(){
+    const note=$('note').value,type=$('outcome').value,mark=marks.get(selected);
+    if(note===(mark?.note||'')&&type===(mark?.type||''))drafts.delete(selected);
+    else drafts.set(selected,{type,note});
+    $('cancelNote').hidden=!drafts.has(selected);
+    put('actionNote',drafts.has(selected)?'此行有未记录的输入，点击「记录」保留。':'标记与已记录内容一致。');
+    coverage();
+  }
+  function mark(){
+    const type=$('outcome').value,note=$('note').value;
+    if(!type&&note)return put('actionNote','填写依据后请选标记。要清除标记，请同时清空依据。');
+    if(/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(note))return put('actionNote','核对依据含控制或不可见格式字符，请修改。');
+    const old=marks.get(selected);
+    if((old?.type||'')!==type||(old?.note||'')!==note)dirty=true;
+    if(type)marks.set(selected,{type,note});else marks.delete(selected);
+    drafts.delete(selected);
+    const saved=selected;coverage();renderList(true);
+    if(saved!==selected)message('上一条已处理，移出当前筛选。请在关闭前导出复核单。');
+  }
+  function install(next){
+    data=next;dirty=false;drafts.clear();marks.clear();stats=data?C.stats(data.model):null;
+    for(const id of ['mappings','saveStats','saveNote'])put(id,'');
+    $('ack').hidden=true;
+    coverage();resetList();
+    window.scrollTo(0,0);
+  }
+  function needsConfirm(){return !!data&&(!data.demo||dirty||drafts.size>0);}
+  for(const [k,v] of Object.entries(R.outcomes))$('outcome').add(new Option(v,k));
+  $('filter').addEventListener('change',()=>{page=0;selected=-1;renderList();});
+  $('query').addEventListener('input',()=>{page=0;selected=-1;renderList();});
+  on('reset',resetList);on('prev',()=>{page--;renderList();});on('next',()=>{page++;renderList();});
+  on('allSources',()=>{scope='';loadEvidence();});
+  on('eNext',()=>{detailPage++;showEvidence();$('detailTitle').focus();});
+  on('ePrev',()=>{detailPage--;showEvidence();$('detailTitle').focus();});
+  on('back',()=>($('rows').querySelector('[aria-current=true]')||$('filter')).focus());
+  on('mark',mark);on('cancelNote',()=>{drafts.delete(selected);coverage();renderList(true);});
+  $('note').addEventListener('input',edit);$('outcome').addEventListener('change',edit);
+  for(const btn of document.querySelectorAll('dialog:not(#inputs) [data-close]'))btn.addEventListener('click',()=>btn.closest('dialog').close());
+  on('help',()=>$('guide').showModal());
+  on('info',()=>{
+    $('mappings').replaceChildren();
+    for(const [side,title] of [['old','旧表'],['incoming','新表']])$('mappings').append(el('h3',title),el('p',data.info[side]));
+    $('columns').showModal();
+  });
+  on('erase',()=>$('confirm').showModal());
+  on('clear',()=>{install(null);$('confirm').close();$('open').focus();});
+  on('output',()=>{
+    if(drafts.size){
+      $('filter').value='all';$('query').value='';selected=drafts.keys().next().value;
+      renderList(true);$('note').focus();
+      return put('actionNote','还有 '+drafts.size+' 条输入未记录。请记录或取消，再导出。');
+    }
+    put('saveStats',stats.all+' 条新记录，已标记 '+marks.size+' 条。');
+    put('saveNote','');$('ack').hidden=true;$('downloads').showModal();
+  });
+  for(const [id,name] of [['records','三列原文'],['summary','新表复核单']])on(id,()=>{
+    try{
+      const body=id==='records'?R.records(data.model,data.demo):R.summary(data.model,marks,data.demo);
+      const url=URL.createObjectURL(new Blob([body],{type:'text/csv;charset=utf-8'})),link=el('a');
+      link.href=url;link.download='同形笺-'+(data.demo?'模拟-':'')+name+'.csv';
+      try{document.body.append(link);link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+      put('saveNote','已发起下载，请核实文件已保存。');
+      if(id==='summary')$('ack').hidden=!dirty;
+    }catch(err){put('saveNote',err.message);}
+  });
+  on('ack',()=>{dirty=false;coverage();$('ack').hidden=true;put('saveNote','已确认保存。修改标记后会重新提醒。');});
+  window.addEventListener('beforeunload',e=>{if(dirty||drafts.size){e.preventDefault();e.returnValue=true;}});
+  WordIntake.connect({$,on,el,put,install,needsConfirm});
+})();
+
+</script>
+</body></html>
+<!--
+MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 phonru
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the "Work"),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) "Excluded Party" means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC ("Affiliate", where "control" means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party's rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.
+-->
